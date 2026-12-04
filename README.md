@@ -1,12 +1,13 @@
-# Atmos Weather Dashboard
+# Weather Dashboard
 
 A responsive Flask weather dashboard that shows current conditions, hourly temperatures, a five-day forecast, air quality, city-local time, and location-based weather.
 
 ## Features
 
 - Search any city or use browser GPS location
-- Current weather, AQI, sunrise/sunset, and hourly temperature chart
-- Five-day forecast and recent-city shortcuts
+- Current weather, AQI + PM2.5, live daylight arc, and hourly forecast chart
+- Five-day forecast with temperature range bars and precipitation chance
+- Celsius / Fahrenheit toggle and recent-city shortcuts
 - Responsive light and dark themes with weather-aware animations
 - API key kept out of source control with environment variables
 

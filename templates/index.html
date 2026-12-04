@@ -1,85 +1,482 @@
+{% macro weather_svg(code, cls='wx-svg') -%}
+{% set kind = code[:2] if code else '02' %}
+{% set night = code.endswith('n') if code else false %}
+{% if kind == '01' %}
+  {% if night %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M39.5 14.2A18.5 18.5 0 1 0 50.8 41a15 15 0 0 1-11.3-26.8Z" fill="url(#moonG)" stroke="#fde68a" stroke-width="1.5"/>
+    <circle cx="46" cy="18" r="2" fill="#fef08a"/>
+    <circle cx="51" cy="26" r="1.4" fill="#fef08a" opacity=".8"/>
+  </svg>
+  {% else %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="32" cy="32" r="13" fill="url(#sunG)"/>
+    <g stroke="#fbbf24" stroke-width="3" stroke-linecap="round">
+      <line x1="32" y1="8" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="56"/>
+      <line x1="8" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="56" y2="32"/>
+      <line x1="15" y1="15" x2="19.5" y2="19.5"/><line x1="44.5" y1="44.5" x2="49" y2="49"/>
+      <line x1="49" y1="15" x2="44.5" y2="19.5"/><line x1="19.5" y1="44.5" x2="15" y2="49"/>
+    </g>
+  </svg>
+  {% endif %}
+{% elif kind == '02' %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    {% if night %}
+    <path d="M40 12a11 11 0 1 0 10 15.5A9 9 0 0 1 40 12Z" fill="url(#moonG)"/>
+    {% else %}
+    <circle cx="42" cy="22" r="10" fill="url(#sunG)"/>
+    {% endif %}
+    <path d="M18 47h27a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 20.5 24 11.5 11.5 0 0 0 18 47Z" fill="url(#cloudG)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+  </svg>
+{% elif kind in ['03', '04'] %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M25 36h22a8 8 0 0 0 1.1-15.9 10.5 10.5 0 0 0-20-2.5A9 9 0 0 0 25 36Z" fill="url(#cloudBackG)" opacity=".85"/>
+    <path d="M15 49h29a10 10 0 0 0 1.4-19.9A13.5 13.5 0 0 0 19.5 26 11.5 11.5 0 0 0 15 49Z" fill="url(#cloudG)" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+  </svg>
+{% elif kind in ['09', '10'] %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    {% if kind == '10' and not night %}
+    <circle cx="43" cy="19" r="8.5" fill="url(#sunG)"/>
+    {% endif %}
+    <path d="M16 41h29a9.5 9.5 0 0 0 1.3-18.9A13 13 0 0 0 21 19 11 11 0 0 0 16 41Z" fill="url(#cloudG)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+    <g stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round">
+      <line x1="22" y1="46" x2="19" y2="54"/>
+      <line x1="32" y1="46" x2="29" y2="55"/>
+      <line x1="42" y1="46" x2="39" y2="54"/>
+    </g>
+  </svg>
+{% elif kind == '11' %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M15 40h30a9.5 9.5 0 0 0 1.3-18.9A13 13 0 0 0 21 18 11 11 0 0 0 15 40Z" fill="url(#cloudDarkG)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+    <path d="M34 39l-6 10h6l-3 9 11-13h-6l4-6h-6Z" fill="#facc15"/>
+  </svg>
+{% elif kind == '13' %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M16 40h29a9.5 9.5 0 0 0 1.3-18.9A13 13 0 0 0 21 18 11 11 0 0 0 16 40Z" fill="url(#cloudG)" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+    <g fill="#bae6fd">
+      <circle cx="22" cy="48" r="2.3"/><circle cx="32" cy="51" r="2.3"/><circle cx="42" cy="48" r="2.3"/>
+      <circle cx="27" cy="55" r="1.8"/><circle cx="37" cy="55" r="1.8"/>
+    </g>
+  </svg>
+{% else %}
+  <svg class="{{ cls }}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M17 34h28a8.5 8.5 0 0 0 1.2-16.9A12 12 0 0 0 22 14.5 10 10 0 0 0 17 34Z" fill="url(#cloudG)" opacity=".92"/>
+    <g stroke="#94a3b8" stroke-width="3" stroke-linecap="round">
+      <line x1="14" y1="41" x2="48" y2="41"/>
+      <line x1="19" y1="48" x2="52" y2="48"/>
+      <line x1="15" y1="55" x2="44" y2="55" opacity=".7"/>
+    </g>
+  </svg>
+{% endif %}
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <meta name="color-scheme" content="light">
-  <title>Atmos | Weather dashboard</title>
+  <meta name="theme-color" content="#070c17">
+  <meta name="color-scheme" content="dark light">
+  <title>{% if weather %}{{ weather.city }} &middot; {{ weather.temp }}&deg; | {% endif %}Weather</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=asset_v) }}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-<body class="{{ weather.main|lower if weather else '' }}">
-  <div class="background" aria-hidden="true">
-    <span class="orb orb-one"></span><span class="orb orb-two"></span><span class="grid-glow"></span>
-    <span class="scene-sun"></span><span class="scene-moon"></span><span class="scene-rain"></span>
+<body class="dark-mode {{ weather.main|lower if weather else '' }}{% if weather and weather.is_night %} is-night{% endif %}"
+      data-has-weather="{{ 'true' if weather else 'false' }}"
+      data-has-error="{{ 'true' if error else 'false' }}">
+  <!-- Shared SVG gradients for weather icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="sunG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fde047"/>
+        <stop offset="100%" stop-color="#f97316"/>
+      </linearGradient>
+      <linearGradient id="moonG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fef3c7"/>
+        <stop offset="100%" stop-color="#f59e0b"/>
+      </linearGradient>
+      <linearGradient id="cloudG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="cloudBackG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#cbd5e1"/>
+        <stop offset="100%" stop-color="#94a3b8"/>
+      </linearGradient>
+      <linearGradient id="cloudDarkG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#94a3b8"/>
+        <stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="background"
+       aria-hidden="true"
+       data-weather="{{ weather.main|lower if weather else 'clouds' }}"
+       data-wind="{{ weather.wind_ms if weather else 3 }}"
+       data-clouds="{{ weather.clouds if weather else 55 }}"
+       data-night="{{ 'true' if weather and weather.is_night else 'false' }}">
+    <span class="orb orb-one"></span>
+    <span class="scene-rain"></span>
   </div>
 
-  <main class="app-shell">
+  <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Atmos home"><span class="brand-mark"><i class="fa-solid fa-cloud-sun"></i></span><span>atmos</span></a>
+      <a class="brand" href="/" id="homeBrand" aria-label="Weather home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="20" cy="11" r="5" fill="#fde047"/>
+            <path d="M8 23h15a5 5 0 0 0 .7-9.95A6.8 6.8 0 0 0 11 11.5 5.8 5.8 0 0 0 8 23Z" fill="#ffffff"/>
+          </svg>
+        </span>
+        <span class="brand-name">Weather</span>
+      </a>
+
+      <form action="/" method="post" class="search-form">
+        <label class="sr-only" for="city">Search city or location</label>
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input id="city" name="city" type="text" placeholder="Search city or click on the map..." value="{{ request.form.get('city', '') or request.args.get('city', '') }}" autocomplete="off" required>
+        <button id="clearSearch" class="clear-button" type="button" aria-label="Clear search" hidden>
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button id="locationBtn" class="icon-inline" type="button" aria-label="Detect my location" title="Detect my location">
+          <i class="fa-solid fa-location-crosshairs"></i>
+        </button>
+        <button class="search-submit" type="submit">Search</button>
+      </form>
+
       <div class="header-actions">
-        <time id="liveClock" data-timezone="{{ weather.timezone_offset if weather else '' }}" aria-label="Current local time"></time>
-        <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to dark theme"><i class="fa-solid fa-moon"></i></button>
+        <div class="clock-pill" title="Local time">
+          <i class="fa-regular fa-clock" aria-hidden="true"></i>
+          <time id="liveClock" data-timezone="{{ weather.timezone_offset if weather else '' }}">{{ weather.local_time_str if weather else '' }}</time>
+        </div>
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" class="unit-btn is-active" data-unit="c" aria-pressed="true">&deg;C</button>
+          <button type="button" class="unit-btn" data-unit="f" aria-pressed="false">&deg;F</button>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light theme" title="Toggle theme">
+          <i class="fa-solid fa-sun"></i>
+        </button>
       </div>
     </header>
 
-    <section class="search-panel" aria-labelledby="welcome-title">
-      <div class="search-copy">
-        <p class="eyebrow"><span></span> Weather, beautifully clear</p>
-        <p id="welcome-title" class="lede">Search a city or use your location for precise conditions, air quality, and the days ahead.</p>
-      </div>
-      <form action="/" method="post" class="search-form" data-city="{{ weather.city if weather else '' }}">
-        <label class="sr-only" for="city">City name</label>
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <input id="city" name="city" type="text" placeholder="Search city" value="{{ request.form.get('city', '') }}" autocomplete="off" required>
-        <button class="search-button" type="submit">Search <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-        <button id="locationBtn" class="location-button" type="button" aria-label="Use my current location" title="Use my location"><i class="fa-solid fa-location-arrow"></i></button>
-      </form>
-      <div id="recentSearches" class="recent-searches" aria-label="Recently searched cities" hidden></div>
-    </section>
-
-    {% if error %}<div class="alert" role="alert"><i class="fa-solid fa-circle-exclamation"></i>{{ error }}</div>{% endif %}
+    {% if error %}
+    <div class="alert" role="alert">
+      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
 
     {% if weather %}
-    <section class="current-weather" aria-labelledby="location-name">
-      <div class="weather-glow" aria-hidden="true"></div>
-      <div class="current-summary">
-        <div class="location-line"><i class="fa-solid fa-location-dot"></i><span id="location-name">{{ weather.city }}, {{ weather.country }}</span></div>
-        <div class="temperature-row"><img src="https://openweathermap.org/img/wn/{{ weather.icon }}@4x.png" alt="{{ weather.description }}" class="weather-icon"><div><div class="temperature">{{ weather.temp }}<sup>&deg;</sup></div><p class="condition">{{ weather.description }}</p></div></div>
-        <p class="range">Feels like <strong>{{ weather.feels_like }}&deg;</strong> &nbsp;·&nbsp; Today: <strong>{{ weather.temp_min }}&deg; / {{ weather.temp_max }}&deg;</strong></p>
-      </div>
-      <div class="summary-stats" aria-label="Current conditions">
-        <div><i class="fa-solid fa-droplet"></i><span>Humidity</span><strong>{{ weather.humidity }}%</strong></div>
-        <div><i class="fa-solid fa-wind"></i><span>Wind</span><strong>{{ weather.wind }} m/s</strong></div>
-        <div><i class="fa-solid fa-eye"></i><span>Visibility</span><strong>{{ weather.visibility }} km</strong></div>
-        {% if aqi %}<div><i class="fa-solid fa-leaf"></i><span>Air quality</span><strong>AQI {{ aqi }}</strong></div>{% endif %}
-      </div>
-    </section>
+    <main class="dashboard">
+      <!-- Row 1: Current Weather | Interactive Map | Air Quality & Daylight -->
+      <section class="row-overview">
+        <article class="card hero-card">
+          <div class="hero-header">
+            <div>
+              <div class="location-row">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <h1 id="location-name">{{ weather.city }}{% if weather.country %}, {{ weather.country }}{% endif %}</h1>
+              </div>
+              <p class="hero-sub">Observed {{ weather.local_time_str }} local time</p>
+            </div>
+            <span class="status-badge">{{ weather.main }}</span>
+          </div>
 
-    <section class="dashboard-grid">
-      <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">Next 24 hours</p><h2>Temperature trend</h2></div><span class="pill"><i class="fa-solid fa-chart-line"></i> Live forecast</span></div><div class="chart-wrap"><canvas id="tempChart" aria-label="Hourly temperature chart"></canvas></div></article>
-      <article class="panel sun-panel"><div class="panel-heading"><div><p class="eyebrow">Daylight</p><h2>Sun schedule</h2></div></div><div class="sun-times"><div><i class="fa-solid fa-sun"></i><span>Sunrise</span><strong>{{ weather.sunrise }}</strong></div><div class="sun-path"><span></span></div><div><i class="fa-solid fa-moon"></i><span>Sunset</span><strong>{{ weather.sunset }}</strong></div></div></article>
-    </section>
+          <div class="hero-temp-wrap">
+            {{ weather_svg(weather.icon, 'weather-icon') }}
+            <div>
+              <div class="hero-temp">
+                <span class="temp-value" data-temp-c="{{ weather.temp }}">{{ weather.temp }}</span><sup>&deg;<span class="temp-unit">C</span></sup>
+              </div>
+              <p class="hero-desc">{{ weather.description }}</p>
+              <p class="hero-range">
+                Feels like <strong><span class="temp-value" data-temp-c="{{ weather.feels_like }}">{{ weather.feels_like }}</span>&deg;</strong>
+                <span>&middot;</span>
+                H: <strong><span class="temp-value" data-temp-c="{{ weather.temp_max }}">{{ weather.temp_max }}</span>&deg;</strong>
+                L: <strong><span class="temp-value" data-temp-c="{{ weather.temp_min }}">{{ weather.temp_min }}</span>&deg;</strong>
+              </p>
+            </div>
+          </div>
 
-    <section class="section-block" aria-labelledby="forecast-heading"><div class="section-heading"><div><p class="eyebrow">The week ahead</p><h2 id="forecast-heading">5-day forecast</h2></div></div><div class="forecast-grid">{% for day in forecast %}<article class="forecast-card"><h3>{{ day.day }}</h3><img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="{{ day.desc }}"><strong>{{ day.temp }}&deg;</strong><p>{{ day.desc }}</p></article>{% endfor %}</div></section>
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <span>Humidity</span>
+              <strong>{{ weather.humidity }}%</strong>
+            </div>
+            <div class="hero-metric">
+              <span>Wind</span>
+              <strong>{{ weather.wind }} km/h{% if weather.wind_dir %} {{ weather.wind_dir }}{% endif %}</strong>
+            </div>
+            <div class="hero-metric">
+              <span>Visibility</span>
+              <strong>{{ weather.visibility }} km</strong>
+            </div>
+            <div class="hero-metric">
+              <span>Pressure</span>
+              <strong>{{ weather.pressure }} hPa</strong>
+            </div>
+          </div>
+        </article>
 
-    <section class="section-block" aria-labelledby="details-heading"><div class="section-heading"><div><p class="eyebrow">At this moment</p><h2 id="details-heading">Weather details</h2></div></div><div class="details-grid">
-      <article class="detail-card"><i class="fa-solid fa-temperature-half"></i><span>Feels like</span><strong>{{ weather.feels_like }}&deg;</strong></article>
-      <article class="detail-card"><i class="fa-solid fa-cloud"></i><span>Cloud cover</span><strong>{{ weather.clouds }}%</strong></article>
-      <article class="detail-card"><i class="fa-solid fa-gauge-high"></i><span>Pressure</span><strong>{{ weather.pressure }} hPa</strong></article>
-      <article class="detail-card"><i class="fa-solid fa-temperature-arrow-up"></i><span>High today</span><strong>{{ weather.temp_max }}&deg;</strong></article>
-    </div></section>
+        <article class="card map-card" aria-label="Interactive location weather map">
+          <div class="map-top-bar">
+            <span class="map-title" id="mapStatusTitle">
+              <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+              <span>Click map to pick location</span>
+            </span>
+            <div class="map-controls">
+              <button type="button" class="map-ctrl-btn map-layer-btn" data-layer="clouds_new" title="Toggle cloud layer">
+                <i class="fa-solid fa-cloud" aria-hidden="true"></i> Clouds
+              </button>
+              <button type="button" class="map-ctrl-btn map-layer-btn" data-layer="precipitation_new" title="Toggle precipitation layer">
+                <i class="fa-solid fa-cloud-rain" aria-hidden="true"></i> Rain
+              </button>
+              <button type="button" id="mapCenterBtn" class="map-ctrl-btn" title="Center map" aria-label="Center map">
+                <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div id="weatherMap"
+               class="weather-map"
+               data-lat="{{ weather.lat }}"
+               data-lon="{{ weather.lon }}"
+               data-city="{{ weather.city }}">
+          </div>
+        </article>
+
+        <div class="side-stack">
+          <article class="card aqi-card{% if aqi %} aqi-{{ aqi.slug }}{% endif %}">
+            <div class="card-head">
+              <span class="card-kicker">Air Quality</span>
+              {% if aqi %}
+              <span class="aqi-pill">{{ aqi.label }}</span>
+              {% else %}
+              <span class="aqi-pill">Cloudy</span>
+              {% endif %}
+            </div>
+            {% if aqi %}
+            <div class="aqi-main">
+              <strong>{{ aqi.index }}</strong>
+              <span>/ 5 Index &middot; PM2.5 {{ aqi.pm2_5 }} &micro;g/m&sup3;</span>
+            </div>
+            <div class="aqi-bar" aria-hidden="true">
+              {% for step in range(1, 6) %}
+              <span class="{% if step <= aqi.index %}is-filled{% endif %}"></span>
+              {% endfor %}
+            </div>
+            {% if aqi.advice %}
+            <p class="aqi-advice">{{ aqi.advice }}</p>
+            {% endif %}
+            {% else %}
+            <div class="aqi-main">
+              <strong>{{ weather.clouds }}%</strong>
+              <span>Cloud Cover</span>
+            </div>
+            {% endif %}
+          </article>
+
+          <article class="card sun-card">
+            <div class="card-head">
+              <span class="card-kicker">Daylight</span>
+              <span id="daylightBadge" class="subtle-note">Sun path</span>
+            </div>
+            <div class="sun-arc-wrap"
+                 id="sunSchedule"
+                 data-sunrise="{{ weather.sunrise_ts }}"
+                 data-sunset="{{ weather.sunset_ts }}"
+                 data-now="{{ weather.dt or '' }}">
+              <svg class="sun-svg" viewBox="0 0 240 120" aria-hidden="true">
+                <defs>
+                  <linearGradient id="sunArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f59e0b"/>
+                    <stop offset="50%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#fb923c"/>
+                  </linearGradient>
+                </defs>
+                <line x1="20" y1="102" x2="220" y2="102" class="horizon-line"/>
+                <path d="M 30 102 A 90 90 0 0 1 210 102" class="arc-track"/>
+                <path id="sunProgressArc" d="M 30 102 A 90 90 0 0 1 210 102" class="arc-progress" stroke="url(#sunArcGrad)"/>
+                <circle id="sunMarker" cx="120" cy="12" r="7" class="sun-marker"/>
+              </svg>
+              <p id="sunStatusText" class="sun-status-text"></p>
+            </div>
+            <div class="sun-row">
+              <div><span>Sunrise</span><strong>{{ weather.sunrise }}</strong></div>
+              <div><span>Sunset</span><strong>{{ weather.sunset }}</strong></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Row 2: Hourly Forecast + Chart | 5-Day Forecast -->
+      <section class="row-forecasts">
+        <article class="card hourly-card">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">Next 24 Hours</span>
+              <h2>Temperature &amp; Rain Trend</h2>
+            </div>
+            <span class="subtle-note">3-hour intervals</span>
+          </div>
+
+          {% if hourly %}
+          <div class="hourly-strip" aria-label="Hourly weather breakdown">
+            {% for slot in hourly[:8] %}
+            <div class="hour-item">
+              <span class="hour-time">{{ slot.time }}</span>
+              {{ weather_svg(slot.icon, 'wx-svg-sm') }}
+              <strong class="hour-temp"><span class="temp-value" data-temp-c="{{ slot.temp }}">{{ slot.temp }}</span>&deg;</strong>
+              <span class="hour-rain{% if slot.rain_chance == 0 %} is-zero{% endif %}">
+                <i class="fa-solid fa-droplet" aria-hidden="true"></i> {{ slot.rain_chance }}%
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="chart-wrap">
+            <canvas id="tempChart" aria-label="Hourly temperature chart"></canvas>
+          </div>
+        </article>
+
+        <article class="card forecast-card">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">Outlook</span>
+              <h2>5-Day Forecast</h2>
+            </div>
+          </div>
+
+          {% set week_span = (week_max - week_min) if (week_max - week_min) > 0 else 1 %}
+          <div class="forecast-list">
+            {% for day in forecast[:5] %}
+            {% set left_pct = ((day.temp_min - week_min) / week_span * 100) | round(1) %}
+            {% set width_pct = (((day.temp_max - day.temp_min) / week_span * 100) | round(1)) %}
+            <div class="forecast-row">
+              <div class="f-day">
+                <strong>{{ "Today" if loop.first else day.day }}</strong>
+                <span>{{ day.date }}</span>
+              </div>
+              <div class="f-cond">
+                {{ weather_svg(day.icon, 'wx-svg-sm') }}
+                {% if day.rain_chance > 0 %}
+                <span class="f-pop">{{ day.rain_chance }}%</span>
+                {% endif %}
+              </div>
+              <div class="f-range">
+                <span class="f-low"><span class="temp-value" data-temp-c="{{ day.temp_min }}">{{ day.temp_min }}</span>&deg;</span>
+                <div class="range-bar" aria-hidden="true">
+                  <span class="range-fill" style="left: {{ left_pct }}%; width: {{ [width_pct, 12]|max }}%;"></span>
+                </div>
+                <span class="f-high"><span class="temp-value" data-temp-c="{{ day.temp_max }}">{{ day.temp_max }}</span>&deg;</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 3: Condition Insights -->
+      <section class="row-details" aria-label="Detailed conditions">
+        <article class="card detail-tile">
+          <div class="detail-top">
+            <span>Cloud Cover</span>
+            <i class="fa-solid fa-cloud" aria-hidden="true"></i>
+          </div>
+          <strong>{{ weather.clouds }}%</strong>
+          <div class="mini-meter" aria-hidden="true"><span style="width: {{ weather.clouds }}%;"></span></div>
+          <small>{% if weather.clouds < 25 %}Mostly clear sky{% elif weather.clouds < 65 %}Partly cloudy{% else %}Overcast sky{% endif %}</small>
+        </article>
+
+        <article class="card detail-tile">
+          <div class="detail-top">
+            <span>Pressure</span>
+            <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>
+          </div>
+          <strong>{{ weather.pressure }} hPa</strong>
+          <small>{% if weather.pressure < 1005 %}Low pressure system{% elif weather.pressure > 1020 %}High pressure system{% else %}Normal sea-level pressure{% endif %}</small>
+        </article>
+
+        <article class="card detail-tile">
+          <div class="detail-top">
+            <span>Humidity Comfort</span>
+            <i class="fa-solid fa-droplet" aria-hidden="true"></i>
+          </div>
+          <strong>{{ weather.humidity }}%</strong>
+          <div class="mini-meter" aria-hidden="true"><span style="width: {{ weather.humidity }}%;"></span></div>
+          <small>{% if weather.humidity < 30 %}Dry conditions{% elif weather.humidity <= 60 %}Comfortable moisture{% else %}High humidity{% endif %}</small>
+        </article>
+
+        <article class="card detail-tile">
+          <div class="detail-top">
+            <span>Wind Flow</span>
+            <i class="fa-solid fa-wind" aria-hidden="true"></i>
+          </div>
+          <strong>{{ weather.wind }} km/h{% if weather.wind_dir %} &middot; {{ weather.wind_dir }}{% endif %}</strong>
+          <small>{% if weather.wind < 12 %}Light breeze{% elif weather.wind < 28 %}Moderate wind{% else %}Strong wind{% endif %}</small>
+        </article>
+      </section>
+    </main>
     {% else %}
-    <section class="empty-state"><div class="empty-icon"><i class="fa-solid fa-cloud-sun"></i></div><div><p class="eyebrow">Ready when you are</p><h2>Find the forecast for any city.</h2><p>Get a detailed look at current conditions, hourly temperature, and the five-day outlook.</p></div></section>
+    <section class="empty-grid">
+      <article class="card empty-state">
+        <div class="empty-icon-wrap">
+          {{ weather_svg('02d', 'wx-svg-md') }}
+        </div>
+        <div class="empty-body">
+          <span class="card-kicker" id="autoDetectKicker">Live Weather</span>
+          <h1 id="autoDetectTitle">Detecting your location...</h1>
+          <p id="autoDetectMsg">Allow location access for automatic local weather, search above, or click anywhere on the map to pick a location.</p>
+          <div class="empty-actions">
+            <button type="button" id="emptyLocateBtn" class="primary-btn">
+              <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+              Detect My Location
+            </button>
+            <button type="button" id="emptySearchBtn" class="ghost-btn">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              Search Location
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card map-card empty-map-card" aria-label="Pick location on map">
+        <div class="map-top-bar">
+          <span class="map-title" id="mapStatusTitle">
+            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+            <span>Click anywhere on map for weather</span>
+          </span>
+        </div>
+        <div id="weatherMap"
+             class="weather-map"
+             data-lat="20"
+             data-lon="0"
+             data-zoom="2"
+             data-picker="true">
+        </div>
+      </article>
+    </section>
     {% endif %}
-    <footer><span>Powered by OpenWeather</span><span>Built with Flask</span></footer>
-  </main>
-  {% if hourly %}<script>const hourlyLabels = {{ hourly | map(attribute='time') | list | tojson }}; const hourlyTemps = {{ hourly | map(attribute='temp') | list | tojson }};</script>{% endif %}
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <footer class="footer">
+      <span>Weather Dashboard &middot; Powered by OpenWeather</span>
+      <span>Real-time meteorological data</span>
+    </footer>
+  </div>
+
+  {% if hourly %}
+  <script>
+    const hourlyLabels = {{ hourly[:8] | map(attribute='time') | list | tojson }};
+    const hourlyTemps = {{ hourly[:8] | map(attribute='temp') | list | tojson }};
+    const hourlyPops = {{ hourly[:8] | map(attribute='rain_chance') | list | tojson }};
+  </script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='script.js', v=asset_v) }}"></script>
 </body>
 </html>
