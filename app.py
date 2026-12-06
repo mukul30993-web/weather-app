@@ -1,3 +1,4 @@
+import ipaddress
 import os
 import time
 from datetime import datetime, timedelta, timezone
@@ -20,6 +21,7 @@ TILE_URL = "https://tile.openweathermap.org/map/{layer}/{z}/{x}/{y}.png"
 N8N_WEBHOOK_URL = "http://localhost:5678/webhook-test/weather"
 
 session = requests.Session()
+_geo_cache = {}
 
 
 @app.context_processor
@@ -238,6 +240,46 @@ def page_context(weather=None, error=None):
     }
 
 
+def is_public_ip(addr):
+    if not addr:
+        return False
+    try:
+        ip_obj = ipaddress.ip_address(addr.split("%")[0])
+        return not (ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_reserved or ip_obj.is_link_local)
+    except ValueError:
+        return False
+
+
+def detect_location_by_ip(remote_addr=None):
+    cache_key = remote_addr if is_public_ip(remote_addr) else "local"
+    now = time.time()
+    cached = _geo_cache.get(cache_key)
+    if cached and now < cached["expires"]:
+        return cached["coords"]
+
+    target_ip = remote_addr if is_public_ip(remote_addr) else ""
+    providers = [
+        (f"https://ipwho.is/{target_ip}", lambda d: d.get("success") and (d.get("latitude"), d.get("longitude"))),
+        (f"http://ip-api.com/json/{target_ip}?fields=status,lat,lon", lambda d: d.get("status") == "success" and (d.get("lat"), d.get("lon"))),
+    ]
+
+    for url, extractor in providers:
+        try:
+            resp = session.get(url, timeout=3)
+            resp.raise_for_status()
+            coords = extractor(resp.json())
+            if coords and coords[0] is not None and coords[1] is not None:
+                lat_lon = (float(coords[0]), float(coords[1]))
+                _geo_cache[cache_key] = {"coords": lat_lon, "expires": now + 300}
+                return lat_lon
+        except (requests.RequestException, ValueError):
+            continue
+        except Exception:
+            app.logger.warning("IP location lookup failed", exc_info=True)
+            continue
+    return None
+
+
 @app.route("/", methods=["GET", "POST"])
 def home():
     city = ""
@@ -269,7 +311,30 @@ def home():
             app.logger.exception("Weather request failed")
             return render_template("index.html", **page_context(error="Something went wrong. Please try again."))
 
+    # Automatically detect user location on initial load (works on LAN HTTP as well as HTTPS)
+    coords = detect_location_by_ip(request.headers.get("X-Forwarded-For", request.remote_addr))
+    if coords and API_KEY:
+        try:
+            weather_data = get_current_weather(lat=coords[0], lon=coords[1])
+            return render_template("index.html", **page_context(weather_data))
+        except Exception:
+            app.logger.warning("Auto-detected location weather lookup failed", exc_info=True)
+
     return render_template("index.html", **page_context())
+
+
+@app.route("/auto-location")
+def auto_location():
+    _geo_cache.clear()
+    coords = detect_location_by_ip(request.headers.get("X-Forwarded-For", request.remote_addr))
+    if not coords:
+        return render_template("index.html", **page_context(error="Unable to detect your location automatically. Please search or click on the map."))
+    try:
+        weather_data = get_current_weather(lat=coords[0], lon=coords[1])
+        return render_template("index.html", **page_context(weather_data))
+    except Exception:
+        app.logger.exception("Auto-location weather request failed")
+        return render_template("index.html", **page_context(error="Unable to fetch weather for your detected location."))
 
 
 @app.route("/location")

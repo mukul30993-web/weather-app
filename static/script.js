@@ -141,9 +141,9 @@ function initAutoDetect() {
   const titleEl = document.getElementById("autoDetectTitle");
   const msgEl = document.getElementById("autoDetectMsg");
 
-  if (!navigator.geolocation) {
+  if (!window.isSecureContext || !navigator.geolocation) {
     if (titleEl) titleEl.textContent = "Select a location";
-    if (msgEl) msgEl.textContent = "Search any location above or click anywhere on the map to get weather.";
+    if (msgEl) msgEl.textContent = "Search any location above or click anywhere on the map to view weather.";
     return;
   }
 
@@ -162,7 +162,7 @@ function initAutoDetect() {
     () => {
       if (titleEl) titleEl.textContent = "Select a location";
       if (msgEl) {
-        msgEl.textContent = "Location access wasn't granted. Search above, tap Detect My Location, or click anywhere on the map.";
+        msgEl.textContent = "Search above, tap Detect My Location, or click anywhere on the map.";
       }
     },
     { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
@@ -173,12 +173,14 @@ function initLocation() {
   const triggers = [document.getElementById("locationBtn"), document.getElementById("emptyLocateBtn")].filter(Boolean);
   triggers.forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        return showLocationError("Location is not supported by this browser.");
-      }
-      const prevHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+      if (!window.isSecureContext || !navigator.geolocation) {
+        window.location.assign("/auto-location");
+        return;
+      }
+
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           window.location.assign(
@@ -186,9 +188,7 @@ function initLocation() {
           );
         },
         () => {
-          btn.disabled = false;
-          btn.innerHTML = prevHtml;
-          showLocationError("Could not access your location. Please search or click on the map instead.");
+          window.location.assign("/auto-location");
         },
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
       );
@@ -224,12 +224,16 @@ function initWeatherMap() {
   const map = L.map(el, {
     center: [lat, lon],
     zoom,
+    minZoom: 2,
+    maxBounds: [[-85, -180], [85, 180]],
+    maxBoundsViscosity: 1.0,
     zoomControl: false,
     attributionControl: false,
   });
 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
+    noWrap: true,
   }).addTo(map);
 
   const radarPane = map.createPane("radarPane");

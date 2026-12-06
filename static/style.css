@@ -82,9 +82,9 @@ a {
 }
 
 body.dark-mode .background {
-  --cloud-fill: rgba(136, 174, 230, 0.22);
-  --cloud-glow: rgba(56, 189, 248, 0.16);
-  --haze-fill: rgba(148, 175, 214, 0.14);
+  --cloud-fill: rgba(148, 190, 245, 0.26);
+  --cloud-glow: rgba(56, 189, 248, 0.2);
+  --haze-fill: rgba(148, 175, 214, 0.16);
 }
 
 body.thunderstorm .background {
@@ -695,7 +695,16 @@ body:not(.dark-mode) .alert {
   flex: 1;
   min-height: 225px;
   width: 100%;
+  background: #cbd5e1;
   cursor: crosshair;
+}
+
+body.dark-mode .weather-map {
+  background: #0b1322;
+}
+
+.weather-map .leaflet-tile {
+  outline: 1px solid transparent;
 }
 
 /* Slightly darker cartography so cloud radar and UI stay crisp */
